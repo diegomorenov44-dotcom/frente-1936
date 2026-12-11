@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El frente bajo tus pies</title>
-<meta name="claude:search" content="Mapa interactivo de la batalla de la Ciudad Universitaria de Madrid en noviembre de 1936. Se reproduce día a día el avance del frente sobre el campus, se compara la foto aérea de 1956 con la actual deslizando una cortina y se consulta en qué bando quedaba cualquier punto del mapa. Incluye el itinerario de visita a pie con nueve paradas. Estética nocturna de cartografía militar con rojo, azul y blanco.">
+<meta name="claude:search" content="Mapa interactivo de la batalla de la Ciudad Universitaria de Madrid en noviembre de 1936. Se reproduce día a día el avance del frente sobre el campus, se compara la foto aérea de 1956 con la actual deslizando una cortina y se consulta en qué bando quedaba cualquier punto del mapa. Incluye el itinerario de la visita con nueve paradas. Estética nocturna de cartografía militar con rojo, azul y blanco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
@@ -61,8 +61,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ruta);outline-o
 .road{fill:none;stroke:#9a9a9a;stroke-width:11;stroke-opacity:.85}
 .rail{fill:none;stroke:#e1a33b;stroke-width:9;stroke-dasharray:30 18}
 .rio{fill:none;stroke:#59a8e6;stroke-width:16;stroke-opacity:.9;stroke-linecap:round}
-.lbl text{font-family:Archivo,sans-serif;font-weight:800;font-stretch:80%;paint-order:stroke;stroke:#fff;stroke-linejoin:round;text-anchor:middle}
-.lbl .republicano{fill:#c3241f}.lbl .sublevado{fill:#1f48b0}.lbl .parque{fill:#1d7a3a}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:rgba(255,255,255,.93);border-radius:3px;padding:1px 5px 2px;font-weight:800;font-size:12.5px;line-height:1.08;text-align:center;white-space:nowrap;font-stretch:78%;font-variation-settings:"wdth" 78;box-shadow:0 1px 3px rgba(0,0,0,.5);transition:opacity .3s}
+.lb.republicano{color:#b8211c}.lb.sublevado{color:#1f48b0}.lb.parque{color:#1d6b35}
+.lb.hide{opacity:0}
+.lb.cae{outline:2px solid var(--ruta)}
+@media(max-width:520px){.lb{font-size:10.5px;padding:1px 3px 1px}}
 .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 8px}
 .days button{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:10px 4px;min-height:56px;text-align:center;line-height:1.1}
 .days button b{display:block;font-size:24px;font-stretch:70%;font-variation-settings:"wdth" 70}
@@ -72,8 +76,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ruta);outline-o
 .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .play{background:var(--rep);border:0;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;min-height:46px}
 .big{font-size:clamp(40px,7vw,64px);font-weight:900;font-stretch:66%;font-variation-settings:"wdth" 66;line-height:1;margin:18px 0 4px}
-.bar{display:flex;height:14px;border-radius:3px;overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;transition:width .9s ease}
+.bar{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 0 6px}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--rep);transition:background .6s ease}
+.bar i.s{background:var(--sub)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
@@ -112,18 +117,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ruta);outline-o
 
 /* Ruta */
 .rt{fill:none;stroke:var(--ruta);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
-.rt.bus{stroke:#4aa3ff;stroke-dasharray:28 18}
-.rt.opc{stroke:#fff;stroke-dasharray:10 14;stroke-width:8}
 .stop circle{fill:#fff;stroke:#111;stroke-width:6}
-.stop text{font:800 54px Archivo,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#111}
+.stop{cursor:pointer}
+.stop text{font-family:Archivo,sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#111}
 .stop.sel circle{fill:var(--ruta)}
 .stops{list-style:none;padding:0;margin:0;counter-reset:s}
-.stops li button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:52px}
+.stops li button{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:52px}
 .stops .n{width:32px;height:32px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:800}
 .stops li.sel .n{background:var(--ruta)}
-.stops .t{color:var(--mute);font-size:14px;white-space:nowrap}
 .stops .d{display:block;color:var(--mute);font-size:14px}
-.tot{margin-top:12px;color:var(--mute);font-size:14px}
 
 footer{padding:48px max(5vw,16px) 64px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer h3{color:var(--ink);font-size:26px;margin-bottom:10px}
@@ -142,7 +144,7 @@ footer a{color:var(--ink)}
   <div class="hero-in">
     <div class="fecha" id="fecha">Madrid, 15 de noviembre de 1936</div>
     <h1>El frente <span>bajo tus pies</span></h1>
-    <p>Durante tres años la línea del frente atravesó la Ciudad Universitaria. Aquí puedes ver cómo se movió, día a día, y dónde quedaba el lugar en el que estás ahora.</p>
+    <p>Durante más de dos años, de noviembre de 1936 a marzo de 1939, la línea del frente atravesó la Ciudad Universitaria. Aquí puedes ver cómo se movió, día a día, y dónde quedaba el lugar en el que estás ahora.</p>
     <a class="cta" href="#batalla"><span class="dot"></span>Ver la batalla</a>
   </div>
 </header>
@@ -161,9 +163,9 @@ footer a{color:var(--ink)}
         </div>
         <p class="narr" id="narr"></p>
         <div class="caida" id="caida"></div>
-        <div class="big" id="ha">—</div>
-        <div class="msg">de territorio sublevado dentro del encuadre</div>
-        <div class="bar" id="bar" aria-hidden="true"><i style="background:var(--sub)"></i><i style="background:var(--tdn)"></i><i style="background:var(--rep)"></i></div>
+        <div class="big" id="ha">0 de 9</div>
+        <div class="msg">edificios del mapa en manos sublevadas</div>
+        <div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="legend">
           <span><i class="sw" style="background:var(--rep)"></i>Zona republicana</span>
           <span><i class="sw" style="background:var(--sub)"></i>Zona sublevada</span>
@@ -215,12 +217,11 @@ footer a{color:var(--ink)}
 <section class="band" id="ruta">
   <div class="wrap">
     <h2>La ruta: nueve huellas del frente</h2>
-    <p class="lead">El itinerario de nuestra visita, de Moncloa a Moncloa. Toca una parada para situarla y ver en qué lado quedaba el 18 de noviembre de 1936.</p>
+    <p class="lead">El itinerario de nuestra visita: nueve paradas, del Hospital Clínico a las trincheras del Parque del Oeste. Toca una parada para situarla y ver en qué lado quedaba el 18 de noviembre de 1936.</p>
     <div class="grid">
       <div class="map" id="mapR"><div class="load">Cargando…</div></div>
       <div>
         <ol class="stops" id="stops"></ol>
-        <p class="tot" id="tot"></p>
       </div>
     </div>
   </div>
@@ -247,10 +248,10 @@ footer a{color:var(--ink)}
 {
 const DAYS=[15,16,17,18];
 const NARR={
- 15:"Las fuerzas sublevadas cruzan el Manzanares y entran en el campus tras duros combates. Desde el día 9 las Brigadas Internacionales defienden ya este sector.",
- 16:"Las tropas del general Asensio asaltan los primeros edificios. El frente se clava en el corazón de la Ciudad Universitaria.",
+ 15:"Las fuerzas sublevadas cruzan el Manzanares y entran en el campus tras duros combates. Las Brigadas Internacionales, en Madrid desde el día 8, acuden a frenarlas.",
+ 16:"La columna de Asensio asalta los primeros edificios: la Casa de Velázquez y la Escuela de Arquitectura. El frente se clava en el corazón de la Ciudad Universitaria.",
  17:"El avance empuja hacia el Hospital Clínico, aún sin inaugurar. Allí se lucha planta por planta.",
- 18:"La cuña queda dibujada, con su vértice en el Clínico. El 19, Durruti cae herido de muerte intentando recuperarlo. El 23 el frente se estabiliza: no se moverá hasta el 28 de marzo de 1939."
+ 18:"La cuña queda dibujada, con su vértice en el Clínico. El 19, Durruti cae herido de muerte en sus inmediaciones. El 23 el frente se estabiliza: no se moverá hasta el 28 de marzo de 1939."
 };
 const NOMBRE={republicano:"Zona republicana",sublevado:"Zona sublevada",tierra_nadie:"Tierra de nadie",fuera:"Fuera del mapa"};
 const NS="http://www.w3.org/2000/svg";
@@ -278,24 +279,46 @@ function dayLayer(d,withLabels){
   h+=L.limites.map(t=>`<path class="lim" d="${P(t.g)}"/>`).join("");
   h+=L.flechas.map(t=>`<path class="fle" d="${P(t.g,1)}"/>`).join("");
   h+=L.edificios.map(e=>`<path class="ed ${esc(e.bando)}" data-n="${esc(e.nombre)}" fill-rule="evenodd" d="${P(e.g,1)}"/>`).join("");
-  if(withLabels){h+=`<g class="lbl">`+L.rotulos.map(r=>{const ls=String(r.texto).split("\n");return `<text class="${esc(r.bando)}" x="${r.g[0]}" y="${r.g[1]}">`+ls.map((t,i)=>`<tspan x="${r.g[0]}" dy="${i?1.05:-(ls.length-1)*0.52}em">${esc(t)}</tspan>`).join("")+`</text>`}).join("")+`</g>`}
   return h+"</g>";
 }
-function fitLabels(box,s,px){const k=3000/Math.max(box.clientWidth,1);s.querySelectorAll(".lbl").forEach(g=>{g.setAttribute("font-size",px*k);g.setAttribute("stroke-width",px*k*0.28)})}
+/* Rótulos en HTML con anticolisión: se colocan por prioridad y, si no caben, se desplazan o se ocultan */
+let lblBox=null,lblCaen=[];
+function drawLabels(d){
+  if(!lblBox){lblBox=document.createElement("div");lblBox.className="lbls";lblBox.setAttribute("aria-hidden","true");mapB.appendChild(lblBox)}
+  lblBox.innerHTML=D[d].rotulos.map(r=>`<span class="lb ${esc(r.bando)}" data-x="${r.g[0]}" data-y="${r.g[1]}" data-t="${esc(String(r.texto).replace(/\n/g," "))}">${String(r.texto).split("\n").map(esc).join("<br>")}</span>`).join("");
+  layoutLabels();
+}
+function layoutLabels(){
+  if(!lblBox)return;
+  const W=mapB.clientWidth,H=mapB.clientHeight,k=W/3000,placed=[];
+  const pri=el=>{const t=el.dataset.t;if(lblCaen.some(n=>n.endsWith(t)||t.endsWith(n)||n.includes(t)))return 0;if(el.classList.contains("parque"))return 3;if(/Cl[ií]nico/.test(t))return 1;return 2};
+  const els=[...lblBox.children].sort((a,b)=>pri(a)-pri(b));
+  els.forEach(el=>{
+    el.classList.toggle("cae",pri(el)===0);
+    const w=el.offsetWidth,h=el.offsetHeight,x0=+el.dataset.x*k,y0=+el.dataset.y*k;
+    const tries=[[0,0],[0,-h*.75],[0,h*.75],[w*.45,0],[-w*.45,0],[w*.4,-h*.7],[-w*.4,-h*.7],[w*.4,h*.7],[-w*.4,h*.7],[0,-h*1.4],[0,h*1.4],[w*.9,0],[-w*.9,0],[w*.7,h*1.1],[-w*.7,h*1.1],[w*.7,-h*1.1],[-w*.7,-h*1.1],[0,h*2],[0,-h*2]];
+    let ok=null;
+    for(const[dx,dy]of tries){const r={l:x0+dx-w/2-2,t:y0+dy-h/2-2,r:x0+dx+w/2+2,b:y0+dy+h/2+2};
+      if(r.l<2||r.t<2||r.r>W-2||r.b>H-2)continue;
+      if(placed.every(p=>r.r<=p.l||r.l>=p.r||r.b<=p.t||r.t>=p.b)){ok=r;el.style.left=(x0+dx)+"px";el.style.top=(y0+dy)+"px";break}}
+    if(ok){placed.push(ok);el.classList.remove("hide")}else{el.classList.add("hide");el.style.left=x0+"px";el.style.top=y0+"px"}
+  });
+}
 
 /* 1. Batalla */
 const mapB=document.getElementById("mapB");let sB;
 function buildB(){
-  sB=svg();sB.innerHTML=common("ayer.jpg")+DAYS.map(d=>dayLayer(d,true)).join("");
+  sB=svg();sB.innerHTML=common("ayer.jpg")+DAYS.map(d=>dayLayer(d,false)).join("");
   mapB.replaceChildren(sB);
-  new ResizeObserver(()=>fitLabels(mapB,sB,12.5)).observe(mapB);
+  new ResizeObserver(()=>layoutLabels()).observe(mapB);
+  if(document.fonts)document.fonts.ready.then(layoutLabels);
   document.getElementById("days").innerHTML=DAYS.map(d=>`<button data-d="${d}" aria-pressed="false"><b>${d}</b><small>nov 1936</small></button>`).join("");
   document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stop();setDay(+b.dataset.d)}});
   setDay(15,true);
 }
 
 function setDay(d,first){
-  const prev=cur;cur=d;
+  cur=d;
   sB.querySelectorAll(".day").forEach(g=>g.classList.toggle("on",+g.dataset.d===d));
   document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===d));
   document.getElementById("narr").textContent=NARR[d];
@@ -308,12 +331,12 @@ function setDay(d,first){
   if(!first)sB.querySelectorAll(`.day[data-d="${d}"] .ed`).forEach(p=>{if(caen.includes(p.dataset.n)){void p.getBoundingClientRect();p.classList.add("flip")}});
   /* línea del frente que se dibuja */
   sB.querySelectorAll(`.day[data-d="${d}"] .lim`).forEach(p=>{const L=p.getTotalLength();p.style.transition="none";p.style.strokeDasharray=L;p.style.strokeDashoffset=L;void p.getBoundingClientRect();p.style.transition="stroke-dashoffset 2.2s ease";p.style.strokeDashoffset=0});
-  /* contador */
-  const ha=D.ha[d],tot=ha.sublevado+ha.tierra_nadie+ha.republicano;
-  tween(document.getElementById("ha"),D.ha[prev]?.sublevado??ha.sublevado,ha.sublevado);
-  const bs=document.querySelectorAll("#bar i");[ha.sublevado,ha.tierra_nadie,ha.republicano].forEach((v,i)=>bs[i].style.width=(v/tot*100)+"%");
+  /* rótulos y contador de edificios */
+  lblCaen=first?[]:caen;drawLabels(d);
+  const ns=D[d].edificios.filter(e=>e.bando==="sublevado").length,ne=D[d].edificios.length;
+  document.getElementById("ha").textContent=ns+" de "+ne;
+  document.querySelectorAll("#bar i").forEach((b,i)=>b.classList.toggle("s",i<ns));
 }
-function tween(el,a,b){const t0=performance.now(),T=900;const f=t=>{const k=Math.min(1,(t-t0)/T),v=a+(b-a)*(1-(1-k)**3);el.textContent=nf.format(v)+" ha";if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 const playB=document.getElementById("play");
 function stop(){clearInterval(timer);timer=null;playB.textContent="▶ Reproducir"}
 playB.addEventListener("click",()=>{if(timer){stop();return}if(cur===18)setDay(15);playB.textContent="❚❚ Pausa";timer=setInterval(()=>{if(cur>=18){stop();return}setDay(cur+1)},3400)});
@@ -363,18 +386,18 @@ const mapR=document.getElementById("mapR");let sR;
 function buildR(){
   sR=svg();
   let h=common("hoy.jpg");
-  h+=D.itinerario.sort((a,b)=>a.orden-b.orden).map(t=>`<path class="rt ${t.tipo.startsWith("Auto")?"bus":t.tipo==="Opcional"?"opc":""}" d="${P(t.g)}"/>`).join("");
+  /* solo los tramos entre la primera y la última parada (sin autobús ni vuelta a Moncloa) */
+  h+=D.itinerario.filter(t=>t.orden>=1&&t.orden<=8).sort((a,b)=>a.orden-b.orden).map(t=>`<path class="rt" d="${P(t.g)}"/>`).join("");
   h+=ORDEN.map((si,i)=>{const p=D.sitios[si].g;return `<g class="stop" data-i="${i}" transform="translate(${p[0]} ${p[1]})"><circle r="44"/><text>${i+1}</text></g>`}).join("");
   sR.innerHTML=h;mapR.replaceChildren(sR);
-  const legs=D.itinerario.filter(t=>t.orden>=1&&t.orden<=9);
-  document.getElementById("stops").innerHTML=ORDEN.map((si,i)=>{const p=D.sitios[si].g,z=zona(18,p[0],p[1]);const mins=i===0?"bus 6 min":(legs[i-1]?legs[i-1].min+" min a pie":"");return `<li data-i="${i}"><button><span class="n">${i+1}</span><span>${esc(NOMBRES[si])}<span class="d"><span class="chip ${z}" style="font-size:12px;padding:1px 8px">${NOMBRE[z]}</span> el 18 nov 1936</span></span><span class="t">${esc(mins)}</span></button></li>`}).join("");
+  const fitStops=()=>{const k=3000/Math.max(mapR.clientWidth,1);sR.querySelectorAll(".stop circle").forEach(c=>c.setAttribute("r",11*k));sR.querySelectorAll(".stop text").forEach(t=>t.setAttribute("font-size",13*k));sR.querySelectorAll(".stop circle").forEach(c=>c.setAttribute("stroke-width",2*k))};
+  new ResizeObserver(fitStops).observe(mapR);fitStops();
+  document.getElementById("stops").innerHTML=ORDEN.map((si,i)=>{const p=D.sitios[si].g,z=zona(18,p[0],p[1]);return `<li data-i="${i}"><button><span class="n">${i+1}</span><span>${esc(NOMBRES[si])}<span class="d"><span class="chip ${z}" style="font-size:12px;padding:1px 8px">${NOMBRE[z]}</span> el 18 nov 1936</span></span></button></li>`}).join("");
   const sel=i=>{document.querySelectorAll("#stops li").forEach(l=>l.classList.toggle("sel",+l.dataset.i===i));sR.querySelectorAll(".stop").forEach(g=>g.classList.toggle("sel",+g.dataset.i===i))};
   document.getElementById("stops").addEventListener("click",e=>{const l=e.target.closest("li");if(l)sel(+l.dataset.i)});
   sR.addEventListener("click",e=>{const g=e.target.closest(".stop");if(g)sel(+g.dataset.i)});
-  const km=D.itinerario.filter(t=>t.tipo==="A pie").reduce((a,t)=>a+t.dist_m,0);
-  document.getElementById("tot").textContent="Recorrido a pie: "+nf.format(km/1000)+" km, unas 2 horas más las paradas. Inicio y final en Moncloa (Metro L3 y L6). Al Clínico se llega en autobús EMT 82 o 132.";
   const rts=[...sR.querySelectorAll(".rt")];
-  rts.forEach(p=>{const L=p.getTotalLength();p.dataset.len=L;if(!p.classList.contains("bus")&&!p.classList.contains("opc")){p.style.strokeDasharray=L;p.style.strokeDashoffset=L}});
+  rts.forEach(p=>{const L=p.getTotalLength();p.dataset.len=L;p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();let t=0;rts.forEach(p=>{if(p.style.strokeDasharray){const L=+p.dataset.len,dur=Math.max(.4,L/1400);p.style.transition=`stroke-dashoffset ${dur}s linear ${t}s`;p.style.strokeDashoffset=0;t+=dur}})}},{threshold:.5}).observe(mapR);
 }
 
