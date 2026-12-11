@@ -408,7 +408,7 @@ function buildR(){
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();let t=0;rts.forEach(p=>{if(p.style.strokeDasharray){const L=+p.dataset.len,dur=Math.max(.4,L/1400);p.style.transition=`stroke-dashoffset ${dur}s linear ${t}s`;p.style.strokeDashoffset=0;t+=dur}})}},{threshold:.5}).observe(mapR);
 }
 
-fetch("data.json").then(r=>r.json()).then(j=>{D=j;buildB();buildO();buildY();buildR()}).catch(()=>{document.querySelectorAll(".load").forEach(l=>l.textContent="No se ha podido cargar la cartografía. Recarga la página.")});
+fetch("data.json?v=20261211b",{cache:"no-cache"}).then(r=>r.json()).then(j=>{D=j;buildB();buildO();buildY();buildR()}).catch(()=>{document.querySelectorAll(".load").forEach(l=>l.textContent="No se ha podido cargar la cartografía. Recarga la página.")});
 }
 </script>
 </body>
