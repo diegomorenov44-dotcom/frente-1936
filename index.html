@@ -10,7 +10,7 @@
 <style>
 /* VOICE: grave, documental, a la altura de un memorial; frases cortas.
    IDEA: un croquis militar de 1936 que se reescribe solo, día a día, encima de la foto aérea.
-   PICTURE: el mapa del campus con las zonas, la línea de trincheras y los edificios cambiando de bando.
+   PICTURE: el mapa del campus con las zonas, la línea del frente y los edificios cambiando de bando.
    COLOUR and TYPE: noche #0e0f11, rojo republicano #e2554f, azul sublevado #4f7fe0, blanco tierra de nadie, ocre de ruta #f2b705; Archivo condensada.
    LAYOUT: portada a pantalla completa, después bandas: batalla, ayer/hoy, tu posición, ruta, créditos. */
 :root{color-scheme:dark;--bg:#0e0f11;--bg2:#16181b;--ink:#ecebe7;--mute:#a3a29d;--rep:#e2554f;--sub:#4f7fe0;--tdn:#f4f2ec;--ruta:#f2b705;--line:#2a2d31}
@@ -95,8 +95,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ruta);outline-o
 .cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .tag{position:absolute;top:12px;padding:5px 10px;background:rgba(0,0,0,.7);border-radius:4px;font-weight:700;font-size:14px;pointer-events:none}
 .tag.l{left:12px}.tag.r{right:12px}
-.ovl path{fill:none;stroke:var(--rep);stroke-width:14;stroke-opacity:.95}
-.ovl .t{fill:var(--rep);fill-opacity:.35;stroke:none}
+.ovl path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.ovl .tdn{fill:var(--tdn);fill-opacity:.28}
+.ovl .fr{stroke:var(--rep);stroke-width:22}
+.ovl .fs{stroke:var(--sub);stroke-width:22}
 .toggle{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .toggle label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 .toggle input{width:20px;height:20px;accent-color:var(--rep)}
@@ -170,7 +172,7 @@ footer a{color:var(--ink)}
           <span><i class="sw" style="background:var(--rep)"></i>Zona republicana</span>
           <span><i class="sw" style="background:var(--sub)"></i>Zona sublevada</span>
           <span><i class="sw" style="background:var(--tdn)"></i>Tierra de nadie</span>
-          <span><i class="sw" style="background:#0b0b0b;border:1px solid #555"></i>Trincheras</span>
+          <span><i class="sw" style="background:#0b0b0b;border:1px solid #555"></i>Línea del frente</span>
         </div>
       </div>
     </div>
@@ -190,7 +192,12 @@ footer a{color:var(--ink)}
       <input type="range" min="0" max="100" value="50" step="0.5" id="cmpR" aria-label="Cortina entre 1956 y hoy">
     </div>
     <div class="toggle">
-      <label><input type="checkbox" id="frOn" checked> Mostrar las trincheras del 18 de noviembre de 1936</label>
+      <label><input type="checkbox" id="frOn" checked> Mostrar la línea del frente del 18 de noviembre de 1936</label>
+    </div>
+    <div class="legend" id="ovlLeg" style="justify-content:center">
+      <span><i class="sw" style="background:var(--rep)"></i>Primera línea republicana</span>
+      <span><i class="sw" style="background:var(--sub)"></i>Primera línea sublevada</span>
+      <span><i class="sw" style="background:var(--tdn)"></i>Tierra de nadie</span>
     </div>
   </div>
 </section>
@@ -346,8 +353,8 @@ new IntersectionObserver((es,o)=>{es.forEach(en=>{if(en.isIntersecting&&D&&!time
 /* 2. Ayer / hoy */
 const cmp=document.getElementById("cmp"),cmpR=document.getElementById("cmpR");
 cmpR.addEventListener("input",()=>cmp.style.setProperty("--x",cmpR.value+"%"));
-document.getElementById("frOn").addEventListener("change",e=>document.getElementById("ovl").style.display=e.target.checked?"":"none");
-function buildO(){document.getElementById("ovl").innerHTML=D[18].trincheras.map(t=>`<path class="t" fill-rule="evenodd" d="${P(t.g,1)}"/>`).join("")+D[18].limites.map(t=>`<path d="${P(t.g)}"/>`).join("")}
+document.getElementById("frOn").addEventListener("change",e=>{const v=e.target.checked?"":"none";document.getElementById("ovl").style.display=v;document.getElementById("ovlLeg").style.visibility=v?"hidden":""});
+function buildO(){const L=D[18];document.getElementById("ovl").innerHTML=L.zonas.filter(z=>z.bando==="tierra_nadie").map(z=>`<path class="tdn" fill-rule="evenodd" d="${P(z.g,1)}"/>`).join("")+L.frente_rep.map(t=>`<path class="fr" d="${P(t.g)}"/>`).join("")+L.limites.map(t=>`<path class="fs" d="${P(t.g)}"/>`).join("")}
 
 /* 3. Dónde estás tú */
 function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
